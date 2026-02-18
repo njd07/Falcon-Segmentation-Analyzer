@@ -49,7 +49,7 @@ TEST_DIR  = "/content/Offroad_Segmentation_testImages"
 
 # --- Hyperparameters (CHANGED FROM V1) ---
 BATCH_SIZE    = 4
-N_EPOCHS      = 20       # ⬆ increased from 10
+N_EPOCHS      = 10       # Same as Round 1 for fair comparison
 LEARNING_RATE = 1e-4
 WEIGHT_DECAY  = 1e-5
 SEED          = 42
