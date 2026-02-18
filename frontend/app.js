@@ -16,8 +16,55 @@ const CLASSES = [
     { id: 9, name: "Sky", color: "#87CEEB" },
 ];
 
-// Placeholder IoU values (replace with real data after training)
-const PLACEHOLDER_IOU = [0.12, 0.38, 0.25, 0.42, 0.31, 0.18, 0.14, 0.55, 0.62, 0.78];
+// ============================================
+// TRAINING DATA — 10 Epochs (2 Rounds so far)
+// ============================================
+
+// Round 1 (Baseline): vanilla CE, 10 epochs
+const ROUND1_IOU = [0.4471, 0.5342, 0.4336, 0.5495, 0.3412, 0.2206, 0.1100, 0.2256, 0.4564, 0.9578];
+const ROUND1_METRICS = { miou: 0.4276, dice: 0.6458, accuracy: 79.01, epochs: 10, bestEpoch: 6 };
+const ROUND1_HISTORY = [
+    { epoch: 1, trLoss: 1.6487, vlLoss: 1.4624, vlIoU: 0.3846 },
+    { epoch: 2, trLoss: 1.4729, vlLoss: 1.4178, vlIoU: 0.4084 },
+    { epoch: 3, trLoss: 1.4316, vlLoss: 1.3969, vlIoU: 0.4186 },
+    { epoch: 4, trLoss: 1.4067, vlLoss: 1.3773, vlIoU: 0.4307 },
+    { epoch: 5, trLoss: 1.3895, vlLoss: 1.3585, vlIoU: 0.4261 },
+    { epoch: 6, trLoss: 1.3753, vlLoss: 1.3506, vlIoU: 0.4412 },
+    { epoch: 7, trLoss: 1.3651, vlLoss: 1.3425, vlIoU: 0.4379 },
+    { epoch: 8, trLoss: 1.3589, vlLoss: 1.3362, vlIoU: 0.4398 },
+    { epoch: 9, trLoss: 1.3533, vlLoss: 1.3346, vlIoU: 0.4375 },
+    { epoch: 10, trLoss: 1.3507, vlLoss: 1.3326, vlIoU: 0.4404 },
+];
+
+// Round 2 (Best): tuned training, 10 epochs
+const ROUND2_IOU = [0.4937, 0.5638, 0.4698, 0.5656, 0.3574, 0.1375, 0.1396, 0.2470, 0.5694, 0.9501];
+const ROUND2_METRICS = { miou: 0.4626, dice: 0.6591, accuracy: 82.75, epochs: 10, bestEpoch: 10 };
+const ROUND2_HISTORY = [
+    { epoch: 1, trLoss: 1.2582, vlLoss: 1.1379, vlIoU: 0.4068 },
+    { epoch: 2, trLoss: 1.1168, vlLoss: 1.0979, vlIoU: 0.4319 },
+    { epoch: 3, trLoss: 1.0864, vlLoss: 1.0786, vlIoU: 0.4431 },
+    { epoch: 4, trLoss: 1.0690, vlLoss: 1.0669, vlIoU: 0.4494 },
+    { epoch: 5, trLoss: 1.0588, vlLoss: 1.0607, vlIoU: 0.4521 },
+    { epoch: 6, trLoss: 1.0496, vlLoss: 1.0552, vlIoU: 0.4539 },
+    { epoch: 7, trLoss: 1.0429, vlLoss: 1.0481, vlIoU: 0.4571 },
+    { epoch: 8, trLoss: 1.0356, vlLoss: 1.0441, vlIoU: 0.4614 },
+    { epoch: 9, trLoss: 1.0313, vlLoss: 1.0420, vlIoU: 0.4582 },
+    { epoch: 10, trLoss: 1.0265, vlLoss: 1.0405, vlIoU: 0.4626 },
+];
+
+// Best = Round 2
+const BEST_IOU = ROUND2_IOU;
+const BEST_METRICS = ROUND2_METRICS;
+
+// Prediction images per round
+const PREDICTION_IMAGES_R1 = [
+    { name: "Sample 0000063", mask: "assets/predictions/round1/0000063_pred_color.png" },
+    { name: "Sample 0000078", mask: "assets/predictions/round1/0000078_pred_color.png" },
+];
+const PREDICTION_IMAGES_R2 = [
+    { name: "Sample 0000063", mask: "assets/predictions/round2/0000063_pred_color.png" },
+    { name: "Sample 0000078", mask: "assets/predictions/round2/0000078_pred_color.png" },
+];
 
 // ============================================
 // INITIALIZATION
@@ -27,10 +74,21 @@ document.addEventListener("DOMContentLoaded", () => {
     initParticles();
     initScrollAnimations();
     initGallery();
-    initUpload();
+    initMetricCards();
     initDashboardCharts();
     initClassBreakdown();
+    initFailureCaseAnalysis();
 });
+
+// ============================================
+// METRIC CARDS
+// ============================================
+function initMetricCards() {
+    document.getElementById("metric-miou").textContent = BEST_METRICS.miou.toFixed(4);
+    document.getElementById("metric-dice").textContent = BEST_METRICS.dice.toFixed(4);
+    document.getElementById("metric-accuracy").textContent = BEST_METRICS.accuracy.toFixed(2) + "%";
+    document.getElementById("metric-epochs").textContent = BEST_METRICS.epochs;
+}
 
 // ============================================
 // NAVIGATION
@@ -39,42 +97,40 @@ function initNavigation() {
     const nav = document.getElementById("main-nav");
     const toggle = document.getElementById("nav-toggle");
     const links = document.querySelector(".nav-links");
-    const navLinks = document.querySelectorAll(".nav-link");
 
-    // Scroll effect
     window.addEventListener("scroll", () => {
-        nav.classList.toggle("scrolled", window.scrollY > 50);
-        updateActiveNav();
+        nav.classList.toggle("scrolled", window.scrollY > 60);
     });
 
-    // Mobile toggle
     toggle.addEventListener("click", () => {
         links.classList.toggle("open");
+        toggle.classList.toggle("active");
     });
 
-    // Close mobile menu on link click
-    navLinks.forEach(link => {
-        link.addEventListener("click", () => {
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute("href").slice(1);
+            document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
             links.classList.remove("open");
+            toggle.classList.remove("active");
         });
     });
-}
 
-function updateActiveNav() {
     const sections = document.querySelectorAll(".section");
-    const navLinks = document.querySelectorAll(".nav-link");
-    let current = "";
-
-    sections.forEach(section => {
-        const top = section.offsetTop - 100;
-        if (window.scrollY >= top) {
-            current = section.id;
-        }
-    });
-
-    navLinks.forEach(link => {
-        link.classList.toggle("active", link.dataset.section === current);
-    });
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+                    const active = document.querySelector(`.nav-link[data-section="${entry.target.id}"]`);
+                    if (active) active.classList.add("active");
+                }
+            });
+        },
+        { threshold: 0.3 }
+    );
+    sections.forEach(s => observer.observe(s));
 }
 
 // ============================================
@@ -83,7 +139,6 @@ function updateActiveNav() {
 function initParticles() {
     const container = document.getElementById("hero-particles");
     const count = 30;
-
     for (let i = 0; i < count; i++) {
         const particle = document.createElement("div");
         particle.classList.add("particle");
@@ -97,35 +152,28 @@ function initParticles() {
 }
 
 // ============================================
-// SCROLL ANIMATIONS (Intersection Observer)
+// SCROLL ANIMATIONS
 // ============================================
 function initScrollAnimations() {
     const observer = new IntersectionObserver(
         (entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("visible");
-                }
+                if (entry.isIntersecting) entry.target.classList.add("visible");
             });
         },
         { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
     );
-
     document.querySelectorAll(".animate-in").forEach(el => observer.observe(el));
 }
 
 // ============================================
-// GALLERY — Image Comparison Slider
+// GALLERY — Shows Round 1 vs Round 2 predictions
 // ============================================
 function initGallery() {
     const grid = document.getElementById("gallery-grid");
     const placeholder = document.getElementById("gallery-placeholder");
 
-    // Try to load predictions from assets/predictions/
-    // For now, create demo cards with generated placeholder images
-    const demoImages = loadPredictionImages();
-
-    if (demoImages.length === 0) {
+    if (PREDICTION_IMAGES_R1.length === 0 && PREDICTION_IMAGES_R2.length === 0) {
         placeholder.style.display = "block";
         grid.style.display = "none";
         return;
@@ -133,284 +181,80 @@ function initGallery() {
 
     placeholder.style.display = "none";
     grid.style.display = "grid";
-    demoImages.forEach((item, idx) => createGalleryCard(grid, item, idx));
-}
 
-function loadPredictionImages() {
-    // Check if real prediction images exist in assets/predictions/
-    // Since we can't do async file checking easily in static HTML,
-    // we'll use a manifest approach — if window.__PREDICTIONS exists, use those
-    if (window.__PREDICTIONS && window.__PREDICTIONS.length > 0) {
-        return window.__PREDICTIONS;
+    // Show both samples as comparison cards
+    for (let i = 0; i < PREDICTION_IMAGES_R1.length; i++) {
+        const r1 = PREDICTION_IMAGES_R1[i];
+        const r2 = PREDICTION_IMAGES_R2[i];
+        createComparisonGalleryCard(grid, r1, r2, i);
     }
-
-    // Generate placeholder demo data using canvas
-    return generateDemoGalleryData();
 }
 
-function generateDemoGalleryData() {
-    const demos = [];
-    for (let i = 0; i < 6; i++) {
-        demos.push({
-            name: `Sample ${i + 1}`,
-            original: generateDemoImage("original", i),
-            mask: generateDemoImage("mask", i),
-        });
-    }
-    return demos;
-}
-
-function generateDemoImage(type, seed) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 480;
-    canvas.height = 270;
-    const ctx = canvas.getContext("2d");
-
-    if (type === "original") {
-        // Desert-ish gradient
-        const grad = ctx.createLinearGradient(0, 0, 0, 270);
-        grad.addColorStop(0, `hsl(${200 + seed * 5}, 60%, ${55 + seed * 3}%)`);
-        grad.addColorStop(0.45, `hsl(${200 + seed * 5}, 50%, ${65 + seed * 2}%)`);
-        grad.addColorStop(0.5, `hsl(${30 + seed * 8}, 40%, ${55 + seed * 3}%)`);
-        grad.addColorStop(1, `hsl(${25 + seed * 5}, 50%, ${35 + seed * 2}%)`);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 480, 270);
-
-        // Add some texture
-        for (let j = 0; j < 200; j++) {
-            ctx.fillStyle = `rgba(${Math.random() > 0.5 ? 255 : 0},${Math.random() > 0.5 ? 200 : 100},${Math.random() > 0.5 ? 100 : 50},0.05)`;
-            ctx.fillRect(Math.random() * 480, 135 + Math.random() * 135, 4 + Math.random() * 8, 2 + Math.random() * 4);
-        }
-
-        // Add "rocks"
-        for (let j = 0; j < 5 + seed; j++) {
-            ctx.fillStyle = `hsl(${20 + Math.random() * 20}, 20%, ${40 + Math.random() * 20}%)`;
-            ctx.beginPath();
-            const rx = 80 + Math.random() * 320;
-            const ry = 160 + Math.random() * 80;
-            ctx.ellipse(rx, ry, 8 + Math.random() * 20, 5 + Math.random() * 12, 0, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    } else {
-        // Segmentation mask — colorful regions
-        const regions = [
-            { y: 0, h: 0.45, color: CLASSES[9].color },    // Sky
-            { y: 0.45, h: 0.1, color: CLASSES[8].color },   // Landscape
-            { y: 0.55, h: 0.45, color: CLASSES[3].color },  // Dry Grass
-        ];
-
-        regions.forEach(r => {
-            ctx.fillStyle = r.color;
-            ctx.fillRect(0, r.y * 270, 480, r.h * 270);
-        });
-
-        // Scatter some class patches
-        const patchClasses = [1, 2, 4, 5, 6, 7];
-        for (let j = 0; j < 12 + seed * 2; j++) {
-            const cls = patchClasses[Math.floor(Math.random() * patchClasses.length)];
-            ctx.fillStyle = CLASSES[cls].color;
-            ctx.beginPath();
-            ctx.ellipse(
-                40 + Math.random() * 400,
-                80 + Math.random() * 160,
-                10 + Math.random() * 30,
-                8 + Math.random() * 20,
-                Math.random() * Math.PI,
-                0, Math.PI * 2
-            );
-            ctx.fill();
-        }
-    }
-
-    return canvas.toDataURL("image/png");
-}
-
-function createGalleryCard(container, item, index) {
+function createComparisonGalleryCard(container, r1, r2, index) {
     const card = document.createElement("div");
     card.className = "gallery-card animate-in";
     card.style.transitionDelay = `${index * 0.1}s`;
 
     card.innerHTML = `
-    <div class="gallery-card-images" data-index="${index}">
-      <img src="${item.original}" alt="Original desert image" class="original-img" />
-      <img src="${item.mask}" alt="Segmentation mask" class="mask-img" />
+    <div class="gallery-card-images comparison-slider" data-index="${index}">
+      <img src="${r1.mask}" alt="Round 1 prediction" class="original-img" />
+      <img src="${r2.mask}" alt="Round 2 prediction" class="mask-img" />
       <div class="gallery-slider"></div>
     </div>
     <div class="gallery-card-label">
-      <span>${item.name}</span>
-      <span>← Drag to compare →</span>
+      <span>${r1.name}</span>
+      <span class="comparison-labels">
+        <span class="label-r1">◀ Round 1</span>
+        <span class="label-r2">Round 2 ▶</span>
+      </span>
     </div>
   `;
 
     container.appendChild(card);
 
-    // Set up slider interaction
-    const imgArea = card.querySelector(".gallery-card-images");
-    const slider = card.querySelector(".gallery-slider");
-    const maskImg = card.querySelector(".mask-img");
+    // Setup slider interaction
+    setTimeout(() => {
+        const imgContainer = card.querySelector(".gallery-card-images");
+        const slider = card.querySelector(".gallery-slider");
+        const maskImg = card.querySelector(".mask-img");
+        let isDragging = false;
 
-    let isDragging = false;
+        function updateSlider(clientX) {
+            const rect = imgContainer.getBoundingClientRect();
+            let pct = ((clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(0, Math.min(100, pct));
+            slider.style.left = pct + "%";
+            maskImg.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        }
 
-    const updateSlider = (x) => {
-        const rect = imgArea.getBoundingClientRect();
-        let pct = ((x - rect.left) / rect.width) * 100;
-        pct = Math.max(0, Math.min(100, pct));
-        slider.style.left = pct + "%";
-        maskImg.style.clipPath = `inset(0 0 0 ${pct}%)`;
-    };
+        imgContainer.addEventListener("mousedown", (e) => { isDragging = true; updateSlider(e.clientX); });
+        window.addEventListener("mousemove", (e) => { if (isDragging) updateSlider(e.clientX); });
+        window.addEventListener("mouseup", () => { isDragging = false; });
+        imgContainer.addEventListener("touchstart", (e) => { isDragging = true; updateSlider(e.touches[0].clientX); });
+        imgContainer.addEventListener("touchmove", (e) => { if (isDragging) updateSlider(e.touches[0].clientX); });
+        imgContainer.addEventListener("touchend", () => { isDragging = false; });
+    }, 0);
 
-    imgArea.addEventListener("mousedown", (e) => { isDragging = true; updateSlider(e.clientX); });
-    window.addEventListener("mousemove", (e) => { if (isDragging) updateSlider(e.clientX); });
-    window.addEventListener("mouseup", () => { isDragging = false; });
-
-    imgArea.addEventListener("touchstart", (e) => { isDragging = true; updateSlider(e.touches[0].clientX); }, { passive: true });
-    imgArea.addEventListener("touchmove", (e) => { if (isDragging) updateSlider(e.touches[0].clientX); }, { passive: true });
-    imgArea.addEventListener("touchend", () => { isDragging = false; });
-
-    // Re-observe for scroll animation
+    // Scroll animate
     setTimeout(() => {
         const obs = new IntersectionObserver((entries) => {
-            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+            if (entries[0].isIntersecting) card.classList.add("visible");
         }, { threshold: 0.1 });
         obs.observe(card);
     }, 0);
 }
 
 // ============================================
-// UPLOAD — Drag & Drop
-// ============================================
-function initUpload() {
-    const zone = document.getElementById("upload-zone");
-    const fileInput = document.getElementById("file-input");
-    const resultDiv = document.getElementById("upload-result");
-    const statusDiv = document.getElementById("upload-status");
-    const statusText = document.getElementById("upload-status-text");
-    const resultOriginal = document.getElementById("result-original");
-    const resultMask = document.getElementById("result-mask");
-    const resultStats = document.getElementById("result-stats");
-
-    // Drag events
-    ["dragenter", "dragover"].forEach(evt => {
-        zone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            zone.classList.add("drag-over");
-        });
-    });
-
-    ["dragleave", "drop"].forEach(evt => {
-        zone.addEventListener(evt, (e) => {
-            e.preventDefault();
-            zone.classList.remove("drag-over");
-        });
-    });
-
-    zone.addEventListener("drop", (e) => {
-        const files = e.dataTransfer.files;
-        if (files.length > 0) handleFileUpload(files[0]);
-    });
-
-    zone.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", () => {
-        if (fileInput.files.length > 0) handleFileUpload(fileInput.files[0]);
-    });
-
-    function handleFileUpload(file) {
-        if (!file.type.startsWith("image/")) {
-            alert("Please upload an image file (PNG or JPG).");
-            return;
-        }
-
-        // Show original image
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            resultOriginal.src = e.target.result;
-
-            // Try to send to backend
-            sendToBackend(file, e.target.result);
-        };
-        reader.readAsDataURL(file);
-    }
-
-    async function sendToBackend(file, originalDataUrl) {
-        statusDiv.style.display = "block";
-        resultDiv.style.display = "none";
-        statusText.textContent = "Sending image to model...";
-
-        try {
-            const formData = new FormData();
-            formData.append("image", file);
-
-            const response = await fetch("/predict", {
-                method: "POST",
-                body: formData,
-            });
-
-            if (!response.ok) throw new Error("Backend not available");
-
-            const data = await response.json();
-
-            // Show results
-            resultMask.src = "data:image/png;base64," + data.mask_color;
-            renderResultStats(resultStats, data.class_stats);
-            statusDiv.style.display = "none";
-            resultDiv.style.display = "block";
-
-        } catch (err) {
-            // Backend not running — show demo result
-            statusText.textContent = "Backend not available. Showing demo segmentation...";
-            setTimeout(() => {
-                resultMask.src = generateDemoImage("mask", Math.floor(Math.random() * 6));
-                renderResultStats(resultStats, generateDemoStats());
-                statusDiv.style.display = "none";
-                resultDiv.style.display = "block";
-            }, 1500);
-        }
-    }
-
-    function generateDemoStats() {
-        const stats = {};
-        let remaining = 100;
-        CLASSES.forEach((cls, i) => {
-            if (i === CLASSES.length - 1) {
-                stats[cls.name] = Math.round(remaining * 10) / 10;
-            } else {
-                const val = Math.round(Math.random() * (remaining / (CLASSES.length - i)) * 2 * 10) / 10;
-                stats[cls.name] = val;
-                remaining -= val;
-            }
-        });
-        return stats;
-    }
-
-    function renderResultStats(container, stats) {
-        container.innerHTML = "<h4 style='margin-bottom:16px; font-size:0.95rem; color:var(--text-secondary)'>Class Distribution</h4>";
-        CLASSES.forEach(cls => {
-            const pct = stats[cls.name] || 0;
-            container.innerHTML += `
-        <div class="stat-bar-row">
-          <span class="stat-label" style="display:flex;align-items:center;gap:6px">
-            <span style="width:8px;height:8px;border-radius:2px;background:${cls.color};display:inline-block"></span>
-            ${cls.name}
-          </span>
-          <div class="stat-bar">
-            <div class="stat-bar-fill" style="width:${pct}%;background:${cls.color}"></div>
-          </div>
-          <span class="stat-value">${pct.toFixed(1)}%</span>
-        </div>
-      `;
-        });
-    }
-}
-
-// ============================================
 // DASHBOARD — Charts
 // ============================================
 function initDashboardCharts() {
-    initIoUChart();
-    initTrainingChart();
+    initComparisonIoUChart();
+    initLossChart();
+    initImprovementSummary();
 }
 
-function initIoUChart() {
+// ---- IoU Comparison Bar Chart ----
+function initComparisonIoUChart() {
     const ctx = document.getElementById("iou-chart");
     if (!ctx) return;
 
@@ -418,20 +262,32 @@ function initIoUChart() {
         type: "bar",
         data: {
             labels: CLASSES.map(c => c.name),
-            datasets: [{
-                label: "IoU Score",
-                data: PLACEHOLDER_IOU,
-                backgroundColor: CLASSES.map(c => c.color + "CC"),
-                borderColor: CLASSES.map(c => c.color),
-                borderWidth: 1,
-                borderRadius: 6,
-            }],
+            datasets: [
+                {
+                    label: "Round 1 (Baseline)",
+                    data: ROUND1_IOU,
+                    backgroundColor: "rgba(107, 114, 128, 0.6)",
+                    borderColor: "rgba(107, 114, 128, 0.9)",
+                    borderWidth: 1,
+                    borderRadius: 4,
+                },
+                {
+                    label: "Round 2 (Improved)",
+                    data: ROUND2_IOU,
+                    backgroundColor: CLASSES.map(c => c.color + "CC"),
+                    borderColor: CLASSES.map(c => c.color),
+                    borderWidth: 1,
+                    borderRadius: 4,
+                },
+            ],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { display: false },
+                legend: {
+                    labels: { color: "#a8a29e", usePointStyle: true, boxWidth: 8, padding: 16 },
+                },
                 tooltip: {
                     backgroundColor: "rgba(28,25,23,0.9)",
                     titleColor: "#fafaf9",
@@ -440,6 +296,14 @@ function initIoUChart() {
                     borderWidth: 1,
                     cornerRadius: 8,
                     padding: 12,
+                    callbacks: {
+                        afterBody: function (context) {
+                            const idx = context[0].dataIndex;
+                            const diff = ROUND2_IOU[idx] - ROUND1_IOU[idx];
+                            const sign = diff >= 0 ? "+" : "";
+                            return `Change: ${sign}${(diff * 100).toFixed(1)}%`;
+                        }
+                    }
                 },
             },
             scales: {
@@ -451,65 +315,76 @@ function initIoUChart() {
                 },
                 x: {
                     grid: { display: false },
-                    ticks: {
-                        color: "#78716c",
-                        font: { size: 10 },
-                        maxRotation: 45,
-                    },
+                    ticks: { color: "#78716c", font: { size: 10 }, maxRotation: 45 },
                 },
             },
         },
     });
 }
 
-function initTrainingChart() {
-    const ctx = document.getElementById("training-chart");
+// ---- Loss Comparison Chart ----
+function initLossChart() {
+    const ctx = document.getElementById("loss-chart");
     if (!ctx) return;
-
-    // Generate placeholder training curves
-    const epochs = Array.from({ length: 30 }, (_, i) => i + 1);
-    const lossData = epochs.map((_, i) => 2.0 * Math.exp(-0.08 * i) + 0.3 + Math.random() * 0.1);
-    const miouData = epochs.map((_, i) => 0.1 + 0.5 * (1 - Math.exp(-0.1 * i)) + Math.random() * 0.03);
 
     new Chart(ctx, {
         type: "line",
         data: {
-            labels: epochs,
+            labels: ROUND1_HISTORY.map(h => h.epoch),
             datasets: [
                 {
-                    label: "Loss",
-                    data: lossData,
+                    label: "R1 Train Loss",
+                    data: ROUND1_HISTORY.map(h => h.trLoss),
                     borderColor: "#ef4444",
-                    backgroundColor: "rgba(239,68,68,0.1)",
-                    fill: true,
+                    fill: false,
                     tension: 0.4,
-                    pointRadius: 0,
+                    pointRadius: 3,
+                    pointBackgroundColor: "#ef4444",
                     borderWidth: 2,
-                    yAxisID: "y-loss",
+                    borderDash: [5, 3],
                 },
                 {
-                    label: "Mean IoU",
-                    data: miouData,
-                    borderColor: "#f59e0b",
-                    backgroundColor: "rgba(245,158,11,0.1)",
+                    label: "R1 Val Loss",
+                    data: ROUND1_HISTORY.map(h => h.vlLoss),
+                    borderColor: "#f97316",
+                    fill: false,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointBackgroundColor: "#f97316",
+                    borderWidth: 2,
+                    borderDash: [5, 3],
+                },
+                {
+                    label: "R2 Train Loss",
+                    data: ROUND2_HISTORY.map(h => h.trLoss),
+                    borderColor: "#ef4444",
+                    backgroundColor: "rgba(239,68,68,0.05)",
                     fill: true,
                     tension: 0.4,
-                    pointRadius: 0,
-                    borderWidth: 2,
-                    yAxisID: "y-miou",
+                    pointRadius: 4,
+                    pointBackgroundColor: "#ef4444",
+                    borderWidth: 2.5,
+                },
+                {
+                    label: "R2 Val Loss",
+                    data: ROUND2_HISTORY.map(h => h.vlLoss),
+                    borderColor: "#f97316",
+                    backgroundColor: "rgba(249,115,22,0.05)",
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#f97316",
+                    borderWidth: 2.5,
                 },
             ],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: {
-                intersect: false,
-                mode: "index",
-            },
+            interaction: { intersect: false, mode: "index" },
             plugins: {
                 legend: {
-                    labels: { color: "#a8a29e", usePointStyle: true, boxWidth: 8, padding: 16 },
+                    labels: { color: "#a8a29e", usePointStyle: true, boxWidth: 8, padding: 12 },
                 },
                 tooltip: {
                     backgroundColor: "rgba(28,25,23,0.9)",
@@ -527,24 +402,44 @@ function initTrainingChart() {
                     grid: { color: "rgba(255,255,255,0.03)" },
                     ticks: { color: "#78716c", font: { size: 11 } },
                 },
-                "y-loss": {
-                    type: "linear",
-                    position: "left",
+                y: {
                     title: { display: true, text: "Loss", color: "#ef4444" },
                     grid: { color: "rgba(255,255,255,0.05)" },
                     ticks: { color: "#ef4444", font: { size: 11 } },
                 },
-                "y-miou": {
-                    type: "linear",
-                    position: "right",
-                    title: { display: true, text: "Mean IoU", color: "#f59e0b" },
-                    grid: { display: false },
-                    ticks: { color: "#f59e0b", font: { size: 11 } },
-                    min: 0,
-                    max: 1,
-                },
             },
         },
+    });
+}
+
+// ---- Improvement Summary Cards ----
+function initImprovementSummary() {
+    const container = document.getElementById("improvement-summary");
+    if (!container) return;
+
+    const improvements = [
+        { label: "Mean IoU", r1: ROUND1_METRICS.miou, r2: ROUND2_METRICS.miou, format: v => (v * 100).toFixed(2) + "%" },
+        { label: "Dice Score", r1: ROUND1_METRICS.dice, r2: ROUND2_METRICS.dice, format: v => (v * 100).toFixed(2) + "%" },
+        { label: "Accuracy", r1: ROUND1_METRICS.accuracy, r2: ROUND2_METRICS.accuracy, format: v => v.toFixed(2) + "%" },
+    ];
+
+    improvements.forEach(item => {
+        const diff = item.r2 - item.r1;
+        const isUp = diff > 0;
+        const card = document.createElement("div");
+        card.className = "improvement-card glass-card";
+        card.innerHTML = `
+            <div class="improvement-label">${item.label}</div>
+            <div class="improvement-values">
+                <span class="improvement-old">${item.format(item.r1)}</span>
+                <span class="improvement-arrow">→</span>
+                <span class="improvement-new">${item.format(item.r2)}</span>
+            </div>
+            <div class="improvement-delta ${isUp ? "delta-up" : "delta-down"}">
+                ${isUp ? "▲" : "▼"} ${Math.abs(diff) < 1 ? (Math.abs(diff) * 100).toFixed(2) + "%" : Math.abs(diff).toFixed(2) + "%"} ${isUp ? "improvement" : "change"}
+            </div>
+        `;
+        container.appendChild(card);
     });
 }
 
@@ -556,21 +451,28 @@ function initClassBreakdown() {
     if (!grid) return;
 
     CLASSES.forEach((cls, idx) => {
-        const iou = PLACEHOLDER_IOU[idx];
+        const r2 = ROUND2_IOU[idx]; // best
+        const r1 = ROUND1_IOU[idx]; // baseline
+        const diff = r2 - r1;
+        const isUp = diff > 0;
+        const changeStr = isUp
+            ? `<span class="delta-up">▲ +${(diff * 100).toFixed(1)}%</span>`
+            : `<span class="delta-down">▼ ${(diff * 100).toFixed(1)}%</span>`;
+
         const row = document.createElement("div");
         row.className = "breakdown-row";
         row.innerHTML = `
       <span class="breakdown-dot" style="background:${cls.color}"></span>
       <span class="breakdown-name">${cls.name}</span>
       <div class="breakdown-bar">
-        <div class="breakdown-bar-fill" style="width:0%;background:${cls.color}" data-target="${iou * 100}"></div>
+        <div class="breakdown-bar-fill" style="width:0%;background:${cls.color}" data-target="${r2 * 100}"></div>
       </div>
-      <span class="breakdown-value">${(iou * 100).toFixed(1)}%</span>
+      <span class="breakdown-value">${(r2 * 100).toFixed(1)}%</span>
+      <span class="breakdown-change">${changeStr}</span>
     `;
         grid.appendChild(row);
     });
 
-    // Animate bars on scroll
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -580,21 +482,131 @@ function initClassBreakdown() {
             }
         });
     }, { threshold: 0.3 });
-
     observer.observe(grid);
 }
 
 // ============================================
-// UTILITY: Load real data when available
+// FAILURE CASE ANALYSIS
 // ============================================
-// When your ML friend provides real data, you can:
-// 1. Drop images into frontend/assets/predictions/ and set window.__PREDICTIONS
-// 2. Update PLACEHOLDER_IOU with real IoU values
-// 3. Update metric card values
-//
-// Example — add this to a <script> in index.html before app.js:
-//
-//   window.__PREDICTIONS = [
-//     { name: "0000060", original: "assets/predictions/0000060_orig.png", mask: "assets/predictions/0000060_pred_color.png" },
-//     ...
-//   ];
+function initFailureCaseAnalysis() {
+    const container = document.getElementById("failure-analysis");
+    if (!container) return;
+
+    // Identify weak classes (IoU < 0.30) and strong classes (IoU > 0.50)
+    const weakClasses = [];
+    const strongClasses = [];
+    const regressions = [];
+
+    CLASSES.forEach((cls, idx) => {
+        const iou = BEST_IOU[idx];
+        const diff = ROUND2_IOU[idx] - ROUND1_IOU[idx];
+
+        if (iou < 0.20) {
+            weakClasses.push({ ...cls, iou, reason: getFailureReason(cls.name) });
+        } else if (iou > 0.50) {
+            strongClasses.push({ ...cls, iou });
+        }
+
+        if (diff < -0.05) {
+            regressions.push({ ...cls, r1: ROUND1_IOU[idx], r2: ROUND2_IOU[idx], diff });
+        }
+    });
+
+    // Build failure analysis cards
+    let html = '<div class="failure-grid">';
+
+    // Weak Classes Card
+    html += `
+    <div class="failure-card glass-card">
+      <div class="failure-card-header">
+        <span class="failure-icon">⚠️</span>
+        <h4>Low-Performing Classes</h4>
+      </div>
+      <p class="failure-desc">Classes with IoU below 20% — model struggles most here.</p>
+      <div class="failure-list">
+    `;
+    weakClasses.forEach(cls => {
+        html += `
+        <div class="failure-item">
+          <span class="breakdown-dot" style="background:${cls.color}"></span>
+          <span class="failure-name">${cls.name}</span>
+          <span class="failure-iou">${(cls.iou * 100).toFixed(1)}%</span>
+        </div>
+        <p class="failure-reason">${cls.reason}</p>
+      `;
+    });
+    html += '</div></div>';
+
+    // Strong Classes Card
+    html += `
+    <div class="failure-card glass-card success-card">
+      <div class="failure-card-header">
+        <span class="failure-icon">✅</span>
+        <h4>Best-Performing Classes</h4>
+      </div>
+      <p class="failure-desc">Classes with IoU above 50% — model excels here.</p>
+      <div class="failure-list">
+    `;
+    strongClasses.forEach(cls => {
+        html += `
+        <div class="failure-item">
+          <span class="breakdown-dot" style="background:${cls.color}"></span>
+          <span class="failure-name">${cls.name}</span>
+          <span class="failure-iou success-iou">${(cls.iou * 100).toFixed(1)}%</span>
+        </div>
+      `;
+    });
+    html += '</div></div>';
+
+    // Root Cause Analysis Card
+    html += `
+    <div class="failure-card glass-card analysis-card">
+      <div class="failure-card-header">
+        <span class="failure-icon">🔍</span>
+        <h4>Root Cause Analysis</h4>
+      </div>
+      <div class="analysis-list">
+        <div class="analysis-item">
+          <span class="analysis-bullet">1</span>
+          <div>
+            <strong>Class Imbalance</strong>
+            <p>Rare classes like Logs and Ground Clutter occupy very few pixels per image, causing the model to under-represent them during training.</p>
+          </div>
+        </div>
+        <div class="analysis-item">
+          <span class="analysis-bullet">2</span>
+          <div>
+            <strong>Visual Similarity</strong>
+            <p>Dry Bushes, Dry Grass, and Landscape share similar brown/tan color distributions, making boundary detection difficult for the frozen backbone.</p>
+          </div>
+        </div>
+        <div class="analysis-item">
+          <span class="analysis-bullet">3</span>
+          <div>
+            <strong>Small Object Size</strong>
+            <p>Logs and Rocks appear as small scattered objects in the scene. The ViT-S/14 patch size (14×14) is larger than many of these objects.</p>
+          </div>
+        </div>
+        <div class="analysis-item">
+          <span class="analysis-bullet">4</span>
+          <div>
+            <strong>Frozen Backbone</strong>
+            <p>DINOv2 features were not fine-tuned — while this preserves generalization, domain-specific desert features are harder to capture.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    `;
+
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function getFailureReason(className) {
+    const reasons = {
+        "Ground Clutter": "Highly irregular shapes and textures. Often confused with Background and Dry Grass due to similar visual patterns.",
+        "Logs": "Appears as thin, elongated objects occupying very few pixels. Frequently misclassified as Dry Bushes or Rocks.",
+        "Rocks": "High variability in size and color. Small rocks blend into Background while large rocks overlap with Landscape features.",
+    };
+    return reasons[className] || "Limited training samples and visual overlap with neighboring classes.";
+}

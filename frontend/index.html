@@ -1,16 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Falcon Segmentation Analyzer — Desert Semantic Segmentation</title>
-  <meta name="description" content="Pixel-level semantic segmentation of desert terrain into 10 classes using DINOv2 deep learning. Upload a desert photo and see every pixel classified." />
+  <meta name="description"
+    content="Pixel-level semantic segmentation of desert terrain into 10 classes using DINOv2 deep learning." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <!-- ========== NAVIGATION ========== -->
   <nav id="main-nav">
@@ -22,7 +27,6 @@
       <ul class="nav-links">
         <li><a href="#hero" class="nav-link active" data-section="hero">Home</a></li>
         <li><a href="#gallery" class="nav-link" data-section="gallery">Gallery</a></li>
-        <li><a href="#upload" class="nav-link" data-section="upload">Upload</a></li>
         <li><a href="#dashboard" class="nav-link" data-section="dashboard">Dashboard</a></li>
         <li><a href="#about" class="nav-link" data-section="about">About</a></li>
       </ul>
@@ -36,7 +40,7 @@
   <section id="hero" class="section hero-section">
     <div class="hero-particles" id="hero-particles"></div>
     <div class="hero-content">
-      <div class="hero-badge">🏜️ StartAThon Hackathon</div>
+      <div class="hero-badge">🏜️ Desert Terrain Analysis</div>
       <h1 class="hero-title">
         Desert <span class="gradient-text">Semantic</span><br />Segmentation
       </h1>
@@ -59,7 +63,7 @@
       </div>
       <div class="hero-cta">
         <a href="#gallery" class="btn btn-primary">View Results</a>
-        <a href="#upload" class="btn btn-secondary">Try It Live</a>
+        <a href="#dashboard" class="btn btn-secondary">See Metrics</a>
       </div>
     </div>
 
@@ -84,75 +88,17 @@
       <div class="section-header">
         <span class="section-tag">Results</span>
         <h2 class="section-title">Prediction Gallery</h2>
-        <p class="section-desc">Side-by-side comparison of original desert images and their semantic segmentation masks.</p>
+        <p class="section-desc">Compare segmentation outputs between training rounds. Drag the slider to compare.</p>
       </div>
 
-      <!-- Gallery Grid -->
       <div class="gallery-grid" id="gallery-grid">
-        <!-- Cards are injected by JS -->
+        <!-- Comparison cards injected by JS -->
       </div>
 
       <div class="gallery-placeholder" id="gallery-placeholder">
         <div class="placeholder-icon">🖼️</div>
         <h3>Awaiting Model Predictions</h3>
-        <p>Once training completes, prediction images will appear here.<br/>
-        Drop colored mask PNGs into <code>frontend/assets/predictions/</code></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== UPLOAD SECTION ========== -->
-  <section id="upload" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Live Inference</span>
-        <h2 class="section-title">Upload & Segment</h2>
-        <p class="section-desc">Drop a desert photograph and watch the model classify every pixel in real time.</p>
-      </div>
-
-      <div class="upload-layout">
-        <div class="upload-zone" id="upload-zone">
-          <div class="upload-zone-inner">
-            <div class="upload-icon">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-            </div>
-            <h3>Drag & Drop Image</h3>
-            <p>or <label for="file-input" class="upload-browse">browse files</label></p>
-            <input type="file" id="file-input" accept="image/png,image/jpeg,image/jpg" hidden />
-            <span class="upload-hint">PNG, JPG — ideally 960×540</span>
-          </div>
-        </div>
-
-        <div class="upload-result" id="upload-result" style="display:none;">
-          <div class="result-card">
-            <div class="result-images">
-              <div class="result-img-wrapper">
-                <h4>Original</h4>
-                <img id="result-original" src="" alt="Original uploaded image" />
-              </div>
-              <div class="result-img-wrapper">
-                <h4>Segmentation</h4>
-                <img id="result-mask" src="" alt="Segmented output" />
-              </div>
-            </div>
-            <div class="result-stats" id="result-stats">
-              <!-- Per-class percentage bars injected by JS -->
-            </div>
-          </div>
-        </div>
-
-        <div class="upload-status" id="upload-status" style="display:none;">
-          <div class="status-spinner"></div>
-          <p id="upload-status-text">Processing...</p>
-        </div>
-
-        <div class="upload-note">
-          <p>⚡ <strong>Note:</strong> Live inference requires the Python backend running (<code>python server.py</code>). The backend will be available after model training is complete.</p>
-        </div>
+        <p>Prediction images will appear here once training is complete.</p>
       </div>
     </div>
   </section>
@@ -163,7 +109,7 @@
       <div class="section-header">
         <span class="section-tag">Metrics</span>
         <h2 class="section-title">Training Dashboard</h2>
-        <p class="section-desc">Model performance metrics, training curves, and per-class evaluation.</p>
+        <p class="section-desc">Model performance across training rounds with iterative improvements.</p>
       </div>
 
       <!-- Metric Cards -->
@@ -172,46 +118,90 @@
           <div class="metric-icon">🎯</div>
           <div class="metric-value" id="metric-miou">—</div>
           <div class="metric-label">Mean IoU</div>
+          <div class="metric-badge">Best</div>
         </div>
         <div class="metric-card glass-card animate-in">
           <div class="metric-icon">🔬</div>
           <div class="metric-value" id="metric-dice">—</div>
           <div class="metric-label">Mean Dice</div>
+          <div class="metric-badge">Best</div>
         </div>
         <div class="metric-card glass-card animate-in">
           <div class="metric-icon">📐</div>
           <div class="metric-value" id="metric-accuracy">—</div>
           <div class="metric-label">Pixel Accuracy</div>
+          <div class="metric-badge">Best</div>
         </div>
         <div class="metric-card glass-card animate-in">
           <div class="metric-icon">⏱️</div>
           <div class="metric-value" id="metric-epochs">—</div>
           <div class="metric-label">Epochs Trained</div>
+          <div class="metric-badge">Per Round</div>
         </div>
       </div>
 
-      <!-- Charts Row -->
+      <!-- Improvement Summary -->
+      <div class="improvement-section glass-card animate-in">
+        <h3>📈 Round-over-Round Improvement</h3>
+        <div class="improvement-grid" id="improvement-summary"></div>
+      </div>
+
+      <!-- Charts Row 1: IoU + Loss -->
       <div class="charts-row">
         <div class="chart-card glass-card animate-in">
-          <h3>Per-Class IoU</h3>
+          <h3>Per-Class IoU — Round 1 vs Round 2</h3>
           <div class="chart-wrapper">
             <canvas id="iou-chart"></canvas>
           </div>
         </div>
         <div class="chart-card glass-card animate-in">
-          <h3>Training Curves</h3>
+          <h3>Loss Curves — Both Rounds</h3>
           <div class="chart-wrapper">
-            <canvas id="training-chart"></canvas>
+            <canvas id="loss-chart"></canvas>
           </div>
         </div>
       </div>
 
-      <!-- Class breakdown bars -->
-      <div class="class-breakdown glass-card animate-in">
-        <h3>Class Performance Breakdown</h3>
-        <div class="breakdown-grid" id="breakdown-grid">
-          <!-- Injected by JS -->
+      <!-- Colab Plot Images -->
+      <div class="charts-row">
+        <div class="chart-card glass-card animate-in">
+          <h3>📊 Round 1 — Training Plots</h3>
+          <img src="assets/stats/round1_training_curves.png" alt="Round 1 training curves"
+            style="width:100%; border-radius: 8px;" />
         </div>
+        <div class="chart-card glass-card animate-in">
+          <h3>📊 Round 2 — Training Plots</h3>
+          <img src="assets/stats/round2_training_curves.png" alt="Round 2 training curves"
+            style="width:100%; border-radius: 8px;" />
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card glass-card animate-in">
+          <h3>📊 Round 1 — Per-Class IoU</h3>
+          <img src="assets/stats/round1_per_class_iou.png" alt="Round 1 per-class IoU"
+            style="width:100%; border-radius: 8px;" />
+        </div>
+        <div class="chart-card glass-card animate-in">
+          <h3>📊 Round 2 — Per-Class IoU</h3>
+          <img src="assets/stats/round2_per_class_iou.png" alt="Round 2 per-class IoU"
+            style="width:100%; border-radius: 8px;" />
+        </div>
+      </div>
+
+      <!-- Class Breakdown -->
+      <div class="class-breakdown glass-card animate-in">
+        <h3>Class Performance Breakdown (Best Round)</h3>
+        <div class="breakdown-grid" id="breakdown-grid"></div>
+      </div>
+
+      <!-- Failure Case Analysis -->
+      <div class="failure-section animate-in">
+        <div class="section-header" style="margin-bottom: 32px;">
+          <span class="section-tag">Analysis</span>
+          <h2 class="section-title" style="font-size: clamp(1.5rem, 3vw, 2.2rem);">Failure Case Analysis</h2>
+          <p class="section-desc">Understanding where and why the model struggles — key to iterative improvement.</p>
+        </div>
+        <div id="failure-analysis"></div>
       </div>
     </div>
   </section>
@@ -220,21 +210,25 @@
   <section id="about" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">Team</span>
+        <span class="section-tag">About</span>
         <h2 class="section-title">About the Project</h2>
-        <p class="section-desc">Built during the StartAThon Hackathon by E-Cell.</p>
+        <p class="section-desc">Pixel-level understanding of desert terrain using deep learning.</p>
       </div>
 
       <div class="about-grid">
         <div class="about-card glass-card animate-in">
           <div class="about-card-icon">🧠</div>
           <h3>The Approach</h3>
-          <p>We use <strong>DINOv2 ViT-S/14</strong> as a frozen feature extractor — a pretrained vision transformer from Meta that understands visual features without any domain-specific training. On top of it, we train a lightweight <strong>convolutional segmentation head</strong> that maps these features into 10 desert terrain classes.</p>
+          <p>We use <strong>DINOv2 ViT-S/14</strong> as a frozen feature extractor — a pretrained vision transformer
+            from Meta that understands visual features without any domain-specific training. On top of it, we train a
+            lightweight <strong>convolutional segmentation head</strong> that maps these features into 10 desert terrain
+            classes.</p>
         </div>
         <div class="about-card glass-card animate-in">
           <div class="about-card-icon">📊</div>
           <h3>The Dataset</h3>
-          <p>The <strong>Off-road Segmentation Dataset</strong> contains 960×540 desert terrain images with pixel-level annotations for 10 classes — from sky and trees to rocks and ground clutter. The model learns to distinguish between subtle terrain differences.</p>
+          <p>The <strong>Off-road Segmentation Dataset</strong> contains 960×540 desert terrain images with pixel-level
+            annotations for 10 classes — from sky and trees to rocks and ground clutter.</p>
         </div>
         <div class="about-card glass-card animate-in">
           <div class="about-card-icon">⚡</div>
@@ -248,32 +242,17 @@
           </div>
         </div>
       </div>
-
-      <div class="team-section">
-        <h3>Meet the Team</h3>
-        <div class="team-grid">
-          <div class="team-card glass-card animate-in">
-            <div class="team-avatar">🤖</div>
-            <h4>ML Engineer</h4>
-            <p>Model training, evaluation, inference pipeline</p>
-          </div>
-          <div class="team-card glass-card animate-in">
-            <div class="team-avatar">🎨</div>
-            <h4>Frontend Developer</h4>
-            <p>Web UI, visualization, interactive gallery</p>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
   <!-- ========== FOOTER ========== -->
   <footer class="footer">
     <div class="container">
-      <p>🦅 Falcon Segmentation Analyzer — StartAThon Hackathon 2026</p>
+      <p>🦅 Falcon Segmentation Analyzer — Desert Semantic Segmentation</p>
     </div>
   </footer>
 
   <script src="app.js"></script>
 </body>
+
 </html>

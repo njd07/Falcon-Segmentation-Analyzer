@@ -1,6 +1,7 @@
-# Dataset (too large for GitHub)
+# Dataset and weights (too large for GitHub)
 dataset/
 *.zip
+*.pth
 
 # Python
 __pycache__/

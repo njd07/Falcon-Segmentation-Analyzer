@@ -2,8 +2,6 @@
 
 **Desert Semantic Segmentation** — Pixel-level classification of desert terrain imagery into 10 distinct classes using deep learning.
 
-> Built for **StartAThon Hackathon** by **E-Cell**
-
 ![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
@@ -62,7 +60,7 @@ Input Image (960×540 desert photo)
 
 ```
 Falcon-Segmentation-Analyzer/
-├── README.md                          ← You are here
+├── README.md
 ├── .gitignore
 ├── train_colab.py                     ← Training script (Google Colab)
 ├── weights/
@@ -71,88 +69,54 @@ Falcon-Segmentation-Analyzer/
 │   ├── index.html                     ← Main web application
 │   ├── style.css                      ← Styling & design system
 │   ├── app.js                         ← Application logic
+│   ├── package.json                   ← Dev server config
 │   └── assets/
 │       ├── predictions/               ← Colored segmentation outputs
 │       └── stats/                     ← Training plots & metrics
-├── screenshots/                       ← Project demo screenshots
-├── inference/                         ← Local inference scripts (Phase 2)
-└── dataset/                           ← Training data (not in repo)
+└── screenshots/                       ← Project demo screenshots
 ```
 
 ---
 
 ## 🚀 Quick Start
 
-### View the Frontend
-
-No build tools needed — just open it in a browser:
-
 ```bash
 # Clone the repo
 git clone https://github.com/njd07/Falcon-Segmentation-Analyzer.git
-cd Falcon-Segmentation-Analyzer
+cd Falcon-Segmentation-Analyzer/frontend
 
-# Open the frontend
-open frontend/index.html
-# or on Linux:
-xdg-open frontend/index.html
+# Install & run
+npm install
+npm start
 ```
 
-### Run Model Training (Google Colab)
-
-1. Open [Google Colab](https://colab.google.com) → New notebook
-2. Set Runtime → **GPU (T4)**
-3. Upload and unzip the dataset
-4. Copy `train_colab.py` into a cell and run
-5. Training takes ~30–45 minutes
-6. Download `segmentation_head.pth` and place in `weights/`
+The site will open at **http://localhost:3000**.
 
 ---
 
 ## 📊 Model Performance
 
-> *Metrics will be updated after training completes*
-
 | Metric | Value |
 |---|---|
-| Mean IoU | *Pending* |
-| Mean Dice | *Pending* |
-| Pixel Accuracy | *Pending* |
-| Epochs Trained | *Pending* |
+| Mean IoU | **0.4626** |
+| Mean Dice | **0.6591** |
+| Pixel Accuracy | **82.75%** |
+| Epochs Trained | **10** |
 
 ### Per-Class IoU
 
 | Class | IoU |
 |---|---|
-| Background | — |
-| Trees | — |
-| Lush Bushes | — |
-| Dry Grass | — |
-| Dry Bushes | — |
-| Ground Clutter | — |
-| Logs | — |
-| Rocks | — |
-| Landscape | — |
-| Sky | — |
-
----
-
-## 🖼️ Sample Results
-
-> *Sample prediction images will be added after model training*
-
-| Original Image | Segmentation Mask | Overlay |
-|---|---|---|
-| *Coming soon* | *Coming soon* | *Coming soon* |
-
----
-
-## 👥 Team
-
-| Role | Responsibility |
-|---|---|
-| **ML Engineer** | Model training, inference pipeline, evaluation metrics |
-| **Frontend Developer** | Web UI, visualization, interactive gallery & dashboard |
+| Background | 0.4937 |
+| Trees | 0.5638 |
+| Lush Bushes | 0.4698 |
+| Dry Grass | 0.5656 |
+| Dry Bushes | 0.3574 |
+| Ground Clutter | 0.1375 |
+| Logs | 0.1396 |
+| Rocks | 0.2470 |
+| Landscape | 0.5694 |
+| Sky | **0.9501** |
 
 ---
 
@@ -166,6 +130,6 @@ xdg-open frontend/index.html
 
 ---
 
-## 📝 License
+## 📝 Credits
 
-This project was built for the **StartAThon Hackathon** by E-Cell.
+This project was built as part of **StartAThon** by **E-Cell, VIT Bhopal**. Hope you like it! 🚀

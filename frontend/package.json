@@ -1,0 +1,10 @@
+{
+  "name": "falcon-segmentation-analyzer",
+  "version": "1.0.0",
+  "description": "Desert Semantic Segmentation Frontend",
+  "scripts": {
+    "start": "npx -y live-server --port=3000 --no-browser",
+    "dev": "npx -y live-server --port=3000",
+    "serve": "python3 -m http.server 3000"
+  }
+}
