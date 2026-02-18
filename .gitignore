@@ -2,6 +2,18 @@
 dataset/
 *.zip
 
+# Model weights (too large for GitHub — upload separately)
+*.pth
+weights/
+
+# Training outputs (regenerated on each run)
+train_stats/
+predictions/
+training_curves.png
+training_report.txt
+per_class_iou.png
+0000*_pred_color.png
+
 # Python
 __pycache__/
 *.pyc
